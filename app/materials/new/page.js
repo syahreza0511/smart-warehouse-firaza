@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { MaterialForm } from "@/components/material-form";
 import { ErrorState, LoadingState } from "@/components/page-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCategories } from "@/components/use-categories";
 import { redirectToLogin, useSession } from "@/components/use-session";
+import { WorkspaceHeading } from "@/components/workspace-heading";
 import { api, requiresLogin, toApiError } from "@/lib/api-client";
 
 // New material (FR-MAT-01). Stock starts at 0; opening stock is recorded
@@ -42,57 +41,48 @@ export default function NewMaterialPage() {
   return (
     <>
       <AppHeader user={session.user} />
-      <main className="mx-auto grid max-w-3xl gap-6 px-4 py-8">
-        <Link href="/materials" className="inline-flex min-h-11 items-center justify-self-start text-sm text-forest underline-offset-4 hover:underline lg:min-h-0">
-          ← Kembali ke daftar material
-        </Link>
+      <main id="main-content" tabIndex={-1} className="workspace-page rhea-workspace">
+        <WorkspaceHeading section="Material" sectionHref="/materials" title="Tambah material" />
 
         {session.status === "error" && <ErrorState message={session.error.message} onRetry={session.reload} />}
         {(session.status === "loading" || session.status === "redirecting") && <LoadingState />}
 
         {session.status === "ready" && !isStaff && (
-          <p className="rounded-lg border bg-card p-6 text-muted-foreground">
+          <p className="workspace-panel p-6 text-muted-foreground">
             Anda masuk sebagai Owner. Owner dapat melihat material, tetapi tidak dapat menambah material.
           </p>
         )}
 
         {session.status === "ready" && isStaff && (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h1 className="m-0 text-2xl">Tambah material</h1>
-              </CardTitle>
+          <section aria-labelledby="material-data-title" className="workspace-panel w-full max-w-3xl p-4 sm:p-6">
+            <h2 id="material-data-title" className="text-lg font-semibold tracking-tight">Data material</h2>
+            <p className="mt-1 mb-5 text-sm text-muted-foreground">
+              Material baru dimulai dengan stok 0. Setelah menyimpan, catat saldo awal lewat Stock In.
+            </p>
+            {(categories.status === "idle" || categories.status === "loading") && (
+              <LoadingState label="Memuat kategori…" />
+            )}
+            {categories.status === "error" && (
+              <ErrorState message={categories.error.message} onRetry={categories.reload} />
+            )}
+            {categories.status === "ready" && categories.categories.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Material baru dimulai dengan stok 0. Catat stok awal lewat Stock In dengan catatan &ldquo;Saldo
-                awal&rdquo; setelah material tersimpan.
+                Belum ada kategori. Kategori disiapkan oleh pengelola sistem dan belum dapat ditambah dari aplikasi.
               </p>
-            </CardHeader>
-            <CardContent>
-              {(categories.status === "idle" || categories.status === "loading") && (
-                <LoadingState label="Memuat kategori…" />
-              )}
-              {categories.status === "error" && (
-                <ErrorState message={categories.error.message} onRetry={categories.reload} />
-              )}
-              {categories.status === "ready" && categories.categories.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Belum ada kategori. Kategori disiapkan oleh pengelola sistem dan belum dapat ditambah dari aplikasi.
-                </p>
-              )}
-              {categories.status === "ready" && categories.categories.length > 0 && (
-                <MaterialForm
-                  categories={categories.categories}
-                  submitLabel="Simpan material"
-                  cancelHref="/materials"
-                  onSubmit={createMaterial}
-                  reconcile={{
-                    label: "Buka daftar material untuk memeriksa",
-                    run: () => router.push("/materials"),
-                  }}
-                />
-              )}
-            </CardContent>
-          </Card>
+            )}
+            {categories.status === "ready" && categories.categories.length > 0 && (
+              <MaterialForm
+                categories={categories.categories}
+                submitLabel="Simpan material"
+                cancelHref="/materials"
+                onSubmit={createMaterial}
+                reconcile={{
+                  label: "Buka daftar material untuk memeriksa",
+                  run: () => router.push("/materials"),
+                }}
+              />
+            )}
+          </section>
         )}
       </main>
     </>

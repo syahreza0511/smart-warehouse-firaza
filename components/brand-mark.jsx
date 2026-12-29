@@ -1,22 +1,33 @@
-// Light lockup (Concept C, frozen R5 mark) for light surfaces: the mark is an
-// unmodified SVG asset and the wordmark is live HTML text in Forest. The mark
-// is decorative because the text next to it carries the name.
+// The mark is decorative because the wordmark carries the brand name.
 export function BrandLockup({ compact = false }) {
-  const size = compact ? 40 : 60;
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2.5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent">
+          <img src="/brand/firaza-app-mark-c-dark.svg" alt="" width={22} height={22} />
+        </span>
+        <span className="grid leading-tight">
+          <span className="text-sm font-bold">Firaza</span>
+          <span className="mt-0.5 text-xs text-muted-foreground">Smart Warehouse</span>
+        </span>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex items-center gap-3 text-forest">
+    <div className="flex items-center gap-3 text-foreground">
       <img
-        src="/brand/firaza-app-mark-c-light.svg"
+        src="/brand/firaza-app-mark-c-dark.svg"
         alt=""
-        width={size}
-        height={size}
-        className={compact ? "size-10 shrink-0" : "size-12 shrink-0 sm:size-15"}
+        width={60}
+        height={60}
+        className="size-12 shrink-0 sm:size-15"
       />
       <div className="grid leading-none">
-        <span className={compact ? "text-xl font-bold tracking-[2px]" : "text-2xl font-bold tracking-[3px] sm:text-[30px]"}>
+        <span className="text-2xl font-bold tracking-[3px] sm:text-[30px]">
           FIRAZA
         </span>
-        <span className={compact ? "mt-1.5 text-[10px] font-semibold tracking-[1.2px]" : "mt-2 text-[11.5px] font-semibold tracking-[2px]"}>
+        <span className="mt-2 text-[11.5px] font-semibold tracking-[2px]">
           SMART WAREHOUSE
         </span>
       </div>

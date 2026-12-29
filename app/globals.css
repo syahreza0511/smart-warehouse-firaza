@@ -2,54 +2,40 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Light theme only: dark: utilities apply only under an explicit .dark class, never from the OS preference. */
+/* The workspace palette is explicit and independent of the OS preference. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Forest & Linen tokens, exposed as Tailwind utilities (bg-forest, text-sage, ...). */
-@theme {
-  --color-forest: #183d32;
-  --color-linen: #f4f1e8;
-  --color-sage: #c8dd9a;
-  --color-ivory: #fffefa;
-
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
-}
-
-/* shadcn/ui semantic tokens mapped to Forest & Linen (light theme only). */
 :root {
-  --background: #f4f1e8;
-  --foreground: #183d32;
-  --card: #fffefa;
-  --card-foreground: #183d32;
-  --popover: #fffefa;
-  --popover-foreground: #183d32;
-  --primary: #183d32;
-  --primary-foreground: #fffefa;
-  --secondary: #c8dd9a;
-  --secondary-foreground: #183d32;
-  --muted: #ece8dc;
-  --muted-foreground: #3f5a51;
-  --accent: #e6efcf;
-  --accent-foreground: #183d32;
-  --destructive: #b42318;
-  --destructive-foreground: #fffefa;
-  --border: #dcd6c6;
-  /* Form control borders: >= 3:1 against ivory and linen (WCAG 2.2 non-text contrast). */
-  --input: #788a80;
-  --ring: #183d32;
+  color-scheme: dark;
+  --background: #181716;
+  --workspace-panel: #201e1c;
+  --card: #24211f;
+  --card-foreground: #f4eee7;
+  --foreground: #f4eee7;
+  --popover: #24211f;
+  --popover-foreground: #f4eee7;
+  --primary: #d8be9d;
+  --primary-foreground: #2e2118;
+  --secondary: #34302b;
+  --secondary-foreground: #ded2c3;
+  --muted: #2c2825;
+  --muted-foreground: #c0b4a9;
+  --accent: #3b3128;
+  --accent-foreground: #f2d9bc;
+  --destructive: #f0b2ab;
+  --destructive-foreground: #422624;
+  --danger-surface: #412a29;
+  --warning: #eed093;
+  --warning-surface: #3c3020;
+  --border: #3a332d;
+  --input: #80746a;
+  --ring: #d8be9d;
+  --chart-bar: #8c8a87;
   --radius: 0.75rem;
-
-  /* Aliases used by the existing page styles. */
-  --forest: var(--color-forest);
-  --linen: var(--color-linen);
-  --sage: var(--color-sage);
-  --ivory: var(--color-ivory);
-  --text: var(--foreground);
-  --text-muted: var(--muted-foreground);
 }
 
 @theme inline {
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -66,6 +52,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger-surface: var(--danger-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-workspace-panel: var(--workspace-panel);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -138,9 +128,103 @@
     font-size: 1.0625rem;
   }
 
+  .login-visual {
+    background:
+      linear-gradient(0deg, rgb(24 23 22 / 97%), rgb(24 23 22 / 75%) 25%, transparent 61%),
+      url("/brand/firaza-towel-hampers.webp") center / cover,
+      var(--background);
+  }
+
+  .workspace-page {
+    display: grid;
+    min-width: 0;
+    margin-inline: auto;
+    gap: 1.5rem;
+    padding: 1.25rem clamp(0.875rem, 2vw, 1.5rem) 2rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .workspace-page > * {
+    min-width: 0;
+  }
+
+  .rhea-workspace {
+    max-width: 94rem;
+    gap: 1rem;
+    line-height: 1.45;
+  }
+
+  .workspace-heading {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .workspace-location {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.65rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+
+  .workspace-heading-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .workspace-heading-content h1 {
+    font-size: clamp(1.75rem, 3vw, 2.4rem);
+    letter-spacing: -0.045em;
+  }
+
+  .workspace-panel {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    background: var(--workspace-panel);
+  }
+
+  .workspace-filter {
+    display: flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--card);
+  }
+
+  .workspace-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+  }
+
+  .workspace-table thead {
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+
+  .workspace-table :is(th, td) {
+    padding: 0.75rem 1rem;
+  }
+
+  .workspace-page table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--muted) 45%, transparent);
+  }
+
   .note {
     margin: 0;
-    color: var(--text-muted);
+    color: var(--muted-foreground);
   }
 
   @media (min-width: 768px) {
@@ -149,18 +233,10 @@
     }
   }
 
-  /* App shell (components/app-shell.jsx): the fixed 272 px sidebar shows from
-     1024 px; the page content moves right while it is present. */
   @media (min-width: 64rem) {
     body:has([data-app-shell]) {
-      padding-left: 17rem;
+      padding-left: 14.25rem;
     }
-  }
-
-  /* The default focus outline is Forest, which disappears on the Forest
-     sidebar and drawer. */
-  .app-sidebar :focus-visible {
-    outline-color: var(--sage);
   }
 
   /* Touch targets below 1024 px (Owner decision D5): main controls are at
@@ -185,9 +261,8 @@
   }
 }
 
-/* Outside the layers on purpose: buttons carry the outline-none utility and
-   a Forest focus ring, which is invisible on the Forest sidebar and drawer. */
-.app-sidebar [data-slot="button"]:focus-visible {
-  outline: 3px solid var(--sage);
-  outline-offset: 2px;
+.workspace-action {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
 }

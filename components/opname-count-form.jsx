@@ -20,7 +20,7 @@ function Difference({ value, unit }) {
   if (value === null) return <span className="text-muted-foreground">—</span>;
   if (value === 0) return <span className="text-muted-foreground">0</span>;
   return (
-    <span className={value > 0 ? "font-medium text-forest" : "font-medium text-destructive"}>
+    <span className={value > 0 ? "font-medium text-primary" : "font-medium text-destructive"}>
       {formatDelta(value)} {unit}
     </span>
   );
@@ -122,10 +122,10 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
   }
 
   const noticeClass = {
-    success: "bg-sage/60 text-forest",
+    success: "bg-accent text-primary",
     info: "bg-muted text-foreground",
     error: "bg-destructive/5 text-destructive",
-    unknown: "bg-amber-50 text-amber-950",
+    unknown: "bg-warning-surface text-warning",
   };
 
   return (
@@ -136,21 +136,21 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
           yang sudah tersimpan.
         </p>
       )}
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <caption className="sr-only">Material dalam Sesi Pemeriksaan ini</caption>
-          <thead className="bg-muted text-left">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-semibold">Material</th>
-              <th scope="col" className="px-4 py-3 text-right font-semibold">Stok sistem</th>
-              <th scope="col" className="px-4 py-3 text-right font-semibold">
+      <div className="workspace-panel md:overflow-x-auto">
+        {/* Explicit roles preserve the table structure when rows become cards on small screens. */}
+        <table role="table" aria-label="Material dalam Sesi Pemeriksaan ini" className="workspace-table block md:table">
+          <thead role="rowgroup" className="sr-only md:not-sr-only md:table-header-group">
+            <tr role="row">
+              <th role="columnheader" scope="col" className="rounded-tl-[1.2rem] font-semibold">Material</th>
+              <th role="columnheader" scope="col" className="text-right font-semibold">Stok sistem</th>
+              <th role="columnheader" scope="col" className="text-right font-semibold">
                 {editable ? "Hasil hitung" : "Hasil hitung tersimpan"}
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-semibold">Selisih tersimpan</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Dihitung oleh</th>
+              <th role="columnheader" scope="col" className="text-right font-semibold">Selisih tersimpan</th>
+              <th role="columnheader" scope="col" className="rounded-tr-[1.2rem] font-semibold">Dihitung oleh</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup" className="block md:table-row-group">
             {opname.items.map((item) => {
               const inputId = `count-${item.id}`;
               const noteId = `${inputId}-note`;
@@ -161,9 +161,13 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
                   ? ""
                   : String(item.countedStock);
               return (
-                <tr key={item.id} className={`border-t align-top ${change ? "bg-amber-50/60" : ""}`}>
-                  <td className="px-4 py-3">
-                    <span className="font-medium">{item.materialName ?? "Material"}</span>
+                <tr
+                  key={item.id}
+                  role="row"
+                  className={`grid grid-cols-2 gap-3 border-t p-3.5 align-top first:border-t-0 first:rounded-t-[1.2rem] last:rounded-b-[1.2rem] md:table-row md:p-0 md:first:border-t ${change ? "bg-warning-surface/60" : ""}`}
+                >
+                  <th role="rowheader" scope="row" className="col-span-2 min-w-0 p-0 text-left font-normal [overflow-wrap:anywhere] md:px-4 md:py-3">
+                    <span className="font-semibold">{item.materialName ?? "Material"}</span>
                     <span className="block text-xs text-muted-foreground">{item.unit}</span>
                     {item.stockMismatch && (
                       <span className="mt-1 block text-xs text-destructive">
@@ -171,11 +175,17 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
                         dapat difinalisasi.
                       </span>
                     )}
+                  </th>
+                  <td role="cell" className="min-w-0 p-0 tabular-nums md:px-4 md:py-3 md:text-right">
+                    <span className="mb-1 block text-xs text-muted-foreground md:hidden" aria-hidden="true">Stok sistem</span>
+                    {formatNumber(item.systemStock)}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">{formatNumber(item.systemStock)}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td role="cell" className="min-w-0 p-0 md:px-4 md:py-3 md:text-right">
+                    <span className="mb-1 block text-xs text-muted-foreground md:hidden" aria-hidden="true">
+                      {editable ? "Hasil hitung" : "Hasil hitung tersimpan"}
+                    </span>
                     {editable ? (
-                      <div className="grid justify-items-end gap-1">
+                      <div className="grid min-w-0 gap-1 md:justify-items-end">
                         <label htmlFor={inputId} className="sr-only">
                           Hasil hitung {item.materialName} ({item.unit})
                         </label>
@@ -184,7 +194,7 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
                           type="text"
                           inputMode="numeric"
                           autoComplete="off"
-                          className="w-28 text-right tabular-nums"
+                          className="text-right tabular-nums md:w-28"
                           value={value}
                           readOnly={saving}
                           aria-invalid={change?.kind === "invalid" ? true : undefined}
@@ -201,7 +211,7 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
                         {change && (
                           <span
                             id={noteId}
-                            className={`max-w-56 text-right text-xs ${change.kind === "invalid" ? "text-destructive" : "text-amber-900"}`}
+                            className={`max-w-56 text-xs [overflow-wrap:anywhere] md:text-right ${change.kind === "invalid" ? "text-destructive" : "text-warning"}`}
                           >
                             {pendingText(change, item.unit)}
                             {change.serverChanged &&
@@ -238,10 +248,12 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
                       <span className="tabular-nums">{formatNumber(item.countedStock)}</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
+                  <td role="cell" className="min-w-0 p-0 tabular-nums [overflow-wrap:anywhere] md:px-4 md:py-3 md:text-right">
+                    <span className="mb-1 block text-xs text-muted-foreground md:hidden" aria-hidden="true">Selisih tersimpan</span>
                     <Difference value={item.difference} unit={item.unit} />
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">
+                  <td role="cell" className="min-w-0 p-0 text-muted-foreground md:px-4 md:py-3">
+                    <span className="mb-1 block text-xs text-muted-foreground md:hidden" aria-hidden="true">Dihitung oleh</span>
                     {item.countedByMe === null ? "—" : actorLabel(item.countedByMe)}
                   </td>
                 </tr>
@@ -252,7 +264,7 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
       </div>
 
       {pending.length > 0 && (
-        <div role="status" className="grid gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+        <div role="status" className="workspace-panel grid gap-2 border-warning/30 bg-warning-surface p-3.5 text-sm text-warning">
           <p className="font-medium">
             {pending.length} perubahan hasil hitung belum disimpan. Finalisasi tidak tersedia sampai perubahan disimpan
             atau dibuang.
@@ -269,7 +281,7 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
                 <span>Buang semua perubahan yang belum disimpan?</span>
                 <Button
                   type="button"
-                  size="sm"
+                  className="workspace-action"
                   variant="destructive"
                   disabled={saving}
                   onClick={() => {
@@ -280,16 +292,15 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
                 >
                   Ya, buang
                 </Button>
-                <Button type="button" size="sm" variant="outline" onClick={() => setConfirmDiscard(false)}>
+                <Button type="button" className="workspace-action" variant="outline" onClick={() => setConfirmDiscard(false)}>
                   Tidak
                 </Button>
               </div>
             ) : (
               <Button
                 type="button"
-                size="sm"
                 variant="outline"
-                className="justify-self-start"
+                className="workspace-action justify-self-start"
                 disabled={saving}
                 onClick={() => setConfirmDiscard(true)}
               >
@@ -315,7 +326,7 @@ export function OpnameCountForm({ opname, drafts, onDraftsChange, pending, savin
 
       {editable && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" disabled={saving} className="workspace-action">
             {saving ? "Menyimpan…" : "Simpan hasil hitung"}
           </Button>
           <p className="text-sm text-muted-foreground">

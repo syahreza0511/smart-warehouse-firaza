@@ -25,7 +25,7 @@ function Notice({ notice }) {
       role="alert"
       className={
         unknown
-          ? "rounded-lg bg-amber-50 p-3 text-sm text-amber-950"
+          ? "rounded-lg bg-warning-surface p-3 text-sm text-warning"
           : "rounded-lg bg-destructive/5 p-3 text-sm text-destructive"
       }
     >
@@ -86,13 +86,13 @@ function StatusChangeForm({ material, onChanged, onAuthError, onNotice }) {
             tersimpan.
           </p>
           {material.currentStock !== 0 && (
-            <p className="text-amber-900">
+            <p className="text-warning">
               Stok saat ini {formatNumber(material.currentStock)} {material.unit}. Material hanya dapat diarsipkan saat
               stoknya 0.
             </p>
           )}
           {material.isFrozen && (
-            <p className="text-amber-900">Material sedang dalam Sesi Pemeriksaan yang berlangsung sehingga tidak dapat diarsipkan.</p>
+            <p className="text-warning">Material sedang dalam Sesi Pemeriksaan yang berlangsung sehingga tidak dapat diarsipkan.</p>
           )}
         </div>
       ) : (
@@ -125,7 +125,7 @@ function StatusChangeForm({ material, onChanged, onAuthError, onNotice }) {
         type="submit"
         variant={archiving ? "outline" : "default"}
         disabled={submitting}
-        className="justify-self-start"
+        className="workspace-action justify-self-start"
       >
         {submitting ? "Menyimpan…" : archiving ? "Arsipkan material" : "Aktifkan kembali"}
       </Button>
@@ -174,10 +174,10 @@ function DeleteMaterial({ material, onDeleted, onChanged, onAuthError, onNotice 
             Hapus <strong>{material.name}</strong> secara permanen? Tindakan ini tidak dapat dibatalkan.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="destructive" disabled={submitting} onClick={confirmDelete}>
+            <Button type="button" variant="destructive" className="workspace-action" disabled={submitting} onClick={confirmDelete}>
               {submitting ? "Menghapus…" : "Ya, hapus permanen"}
             </Button>
-            <Button type="button" variant="outline" disabled={submitting} onClick={() => setConfirming(false)}>
+            <Button type="button" variant="outline" className="workspace-action" disabled={submitting} onClick={() => setConfirming(false)}>
               Batal
             </Button>
           </div>
@@ -186,7 +186,7 @@ function DeleteMaterial({ material, onDeleted, onChanged, onAuthError, onNotice 
         <Button
           type="button"
           variant="destructive"
-          className="justify-self-start"
+          className="workspace-action justify-self-start"
           onClick={() => {
             onNotice(null);
             setConfirming(true);
@@ -204,7 +204,7 @@ export function MaterialStatusPanel({ material, management, onChanged, onDeleted
 
   return (
     <div className="grid gap-6">
-      <div aria-live="polite">
+      <div aria-live="polite" className="empty:absolute">
         <Notice notice={notice} />
       </div>
       <StatusChangeForm

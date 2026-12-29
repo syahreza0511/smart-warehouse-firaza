@@ -67,14 +67,15 @@ test("logo assets are the frozen R5 bytes", () => {
   }
 });
 
-test("dashboard (D1): KPI and attention list only; no notes, chart or category widget; mobile cards", () => {
+test("dashboard: stock summary, responsive attention list and actions by role", () => {
   const page = read("app/dashboard/page.js");
-  for (const absent of ["Catatan", "chart", "Grafik", "Pergerakan", "Kondisi Gudang", "Material per Kategori"]) {
+  for (const absent of ["Catatan", "Pergerakan", "Kondisi Gudang", "Material per Kategori"]) {
     assert.ok(!page.includes(absent), absent);
   }
-  assert.match(page, /<ul className="grid gap-3 md:hidden"/);
-  assert.match(page, /className="hidden overflow-x-auto rounded-xl border bg-card md:block"/);
-  assert.match(page, /\{isStaff && \(\s+<Button asChild>\s+<Link href="\/stock-opnames\/new">Mulai Pemeriksaan Stok<\/Link>/);
+  assert.match(page, /<ul className="[^"]*\bmd:hidden\b[^"]*"/);
+  assert.match(page, /className="hidden [^"]*\boverflow-x-auto\b[^"]*\bmd:block\b[^"]*"/);
+  assert.match(page, /\{isStaff && \([\s\S]*?<Link href="\/stock-opnames\/new">Mulai Pemeriksaan Stok<\/Link>[\s\S]*?<Link href="\/materials\/new">[\s\S]*?Tambah material[\s\S]*?\)\}/);
+  assert.match(page, /\{isOwner && \([\s\S]*?<Link href="\/stock-opnames">\s+Lihat Pemeriksaan Stok/);
 });
 
 test("wording (D2): status labels and no visible 'Stock Opname' in pages and components", () => {
@@ -111,9 +112,8 @@ test("wording (D2): status labels and no visible 'Stock Opname' in pages and com
 test("touch targets below 1024 px and content offset for the sidebar (D5)", () => {
   const css = read("app/globals.css");
   assert.match(css, /@media \(max-width: 63\.999rem\) \{\s+\[data-slot="button"\],\s+\[data-slot="input"\],\s+main select \{\s+min-height: 2\.75rem;/);
-  assert.match(css, /@media \(min-width: 64rem\) \{\s+body:has\(\[data-app-shell\]\) \{\s+padding-left: 17rem;/);
-  // Forest & Linen tokens unchanged.
-  for (const token of ["--color-forest: #183d32;", "--color-linen: #f4f1e8;", "--color-sage: #c8dd9a;", "--color-ivory: #fffefa;"]) {
+  assert.match(css, /@media \(min-width: 64rem\) \{\s+body:has\(\[data-app-shell\]\) \{\s+padding-left: 14\.25rem;/);
+  for (const token of ["--background: #181716;", "--card: #24211f;", "--primary: #d8be9d;", "--chart-bar: #8c8a87;"]) {
     assert.ok(css.includes(token), token);
   }
 });

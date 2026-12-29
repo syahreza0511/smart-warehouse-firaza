@@ -15,7 +15,7 @@ import {
 import { UNKNOWN, UNKNOWN_OUTCOME_MESSAGE, classifyMutationFailure } from "@/lib/mutation-outcome";
 
 const SELECT_CLASS =
-  "h-9 w-full min-w-0 rounded-lg border border-input bg-card px-3 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm";
+  "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm";
 
 function FieldError({ id, messages }) {
   if (!messages?.length) return null;
@@ -97,7 +97,7 @@ export function MaterialForm({ categories, initial, unitLocked = false, submitLa
   const locked = submitting || outcomeUnknown;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-5" aria-describedby="material-form-status">
+    <form onSubmit={handleSubmit} noValidate className="grid items-start gap-4 sm:grid-cols-2 sm:gap-5" aria-describedby="material-form-status">
       <div className="grid gap-2">
         <Label htmlFor="material-categoryId">Kategori</Label>
         <select
@@ -125,6 +125,7 @@ export function MaterialForm({ categories, initial, unitLocked = false, submitLa
         <Label htmlFor="material-name">Nama material</Label>
         <Input
           id="material-name"
+          className="h-11"
           name="name"
           autoComplete="off"
           maxLength={MAX_MATERIAL_NAME_LENGTH}
@@ -146,6 +147,7 @@ export function MaterialForm({ categories, initial, unitLocked = false, submitLa
         <Label htmlFor="material-unit">Satuan dasar</Label>
         <Input
           id="material-unit"
+          className="h-11"
           name="unit"
           autoComplete="off"
           placeholder="pcs, pack, roll, lembar…"
@@ -171,6 +173,7 @@ export function MaterialForm({ categories, initial, unitLocked = false, submitLa
         <Label htmlFor="material-minimumStock">Stok minimum</Label>
         <Input
           id="material-minimumStock"
+          className="h-11"
           name="minimumStock"
           type="number"
           inputMode="numeric"
@@ -189,21 +192,21 @@ export function MaterialForm({ categories, initial, unitLocked = false, submitLa
         </p>
       </div>
 
-      <div id="material-form-status" aria-live="polite">
+      <div id="material-form-status" aria-live="polite" className="empty:absolute sm:col-span-2">
         {failure && (
           <p role="alert" className="rounded-lg bg-destructive/5 p-3 text-sm text-destructive">
             {failure.message}
           </p>
         )}
         {outcomeUnknown && (
-          <div role="alert" className="grid gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+          <div role="alert" className="grid gap-3 rounded-lg bg-warning-surface p-3 text-sm text-warning">
             <p>{UNKNOWN_OUTCOME_MESSAGE}</p>
             <p>
               Mengirim ulang bisa ditolak karena data sudah berubah, atau menimpa perubahan pengguna lain. Formulir
               dikunci sampai Anda memeriksa data terbaru.
             </p>
             {reconcile && (
-              <Button type="button" size="sm" className="justify-self-start" onClick={reconcile.run}>
+              <Button type="button" size="sm" className="workspace-action h-auto max-w-full justify-self-start py-2 text-left whitespace-normal" onClick={reconcile.run}>
                 {reconcile.label}
               </Button>
             )}
@@ -211,14 +214,14 @@ export function MaterialForm({ categories, initial, unitLocked = false, submitLa
         )}
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2 border-t pt-4 sm:col-span-2">
         {!outcomeUnknown && (
-          <Button type="submit" size="lg" disabled={submitting}>
+          <Button type="submit" className="workspace-action" disabled={submitting}>
             {submitting ? "Menyimpan…" : submitLabel}
           </Button>
         )}
         {cancelHref && (
-          <Button asChild variant="outline" size="lg">
+          <Button asChild variant="outline" className="workspace-action">
             <Link href={cancelHref}>Batal</Link>
           </Button>
         )}

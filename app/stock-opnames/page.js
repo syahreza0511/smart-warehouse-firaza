@@ -9,6 +9,8 @@ import { OpnameStatusBadge, actorLabel } from "@/components/opname-status-badge"
 import { ErrorState, LoadingState } from "@/components/page-state";
 import { Button } from "@/components/ui/button";
 import { redirectToLogin, useSession } from "@/components/use-session";
+import { WorkspaceHeading } from "@/components/workspace-heading";
+import { WorkspaceIcon } from "@/components/workspace-icon";
 import { api, requiresLogin, toApiError } from "@/lib/api-client";
 import { loadPendingCreate } from "@/lib/stock-opname-outcome";
 import { OPNAME_LIST_LIMIT } from "@/lib/validation/stock-opname";
@@ -71,21 +73,20 @@ export default function StockOpnamesPage() {
   return (
     <>
       <AppHeader user={session.user} />
-      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl">Pemeriksaan Stok</h1>
-            <p className="text-muted-foreground">
-              Sesi Pemeriksaan untuk penghitungan fisik. Material di Sesi Pemeriksaan yang berlangsung dibekukan sampai
-              sesi difinalisasi atau dibatalkan.
-            </p>
-          </div>
+      <main id="main-content" tabIndex={-1} className="workspace-page rhea-workspace">
+        <WorkspaceHeading
+          section="Pemeriksaan Stok"
+          title="Pemeriksaan Stok"
+          description={isStaff
+            ? "Hitung stok fisik. Stok material dibekukan selama sesi berlangsung."
+            : "Pantau sesi penghitungan fisik dan hasilnya."}
+        >
           {isStaff && (
-            <Button asChild>
-              <Link href="/stock-opnames/new">Mulai Pemeriksaan</Link>
+            <Button asChild className="workspace-action">
+              <Link href="/stock-opnames/new"><WorkspaceIcon name="add" />Mulai Pemeriksaan</Link>
             </Button>
           )}
-        </div>
+        </WorkspaceHeading>
 
         {session.status === "error" && <ErrorState message={session.error.message} onRetry={session.reload} />}
         {(session.status === "loading" || session.status === "redirecting") && <LoadingState />}
@@ -93,32 +94,25 @@ export default function StockOpnamesPage() {
         {session.status === "ready" && (
           <>
             {pendingCreate && (
-              <div role="alert" className="grid gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+              <div role="alert" className="workspace-panel grid gap-2 border-warning/30 bg-warning-surface p-4 text-sm text-warning">
                 <p>
                   Ada permintaan memulai Sesi Pemeriksaan ({pendingCreate.payload.materialIds.length} material) yang
                   statusnya belum pasti di tab ini. Periksa Sesi Pemeriksaan yang berlangsung di bawah, lalu selesaikan di
                   halaman pemulihan.
                 </p>
-                <Button asChild size="sm" variant="outline" className="justify-self-start">
+                <Button asChild variant="outline" className="workspace-action h-auto max-w-full justify-self-start py-2 text-wrap">
                   <Link href="/stock-opnames/new">Buka pemulihan permintaan Sesi Pemeriksaan</Link>
                 </Button>
               </div>
             )}
 
-            {!isStaff && (
-              <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
-                Anda masuk sebagai Owner: Anda dapat memantau Pemeriksaan Stok, tetapi tidak dapat memulai, menghitung,
-                memfinalisasi, atau membatalkan Sesi Pemeriksaan.
-              </p>
-            )}
-
-            <div role="group" aria-label="Filter status Sesi Pemeriksaan" className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Filter status Sesi Pemeriksaan" className="workspace-filter">
               {FILTERS.map((item) => (
                 <Button
                   key={item.key || "all"}
                   type="button"
-                  size="sm"
-                  variant={filter === item.key ? "default" : "outline"}
+                  className="h-9 rounded-xl px-3"
+                  variant={filter === item.key ? "default" : "ghost"}
                   aria-pressed={filter === item.key}
                   onClick={() => setFilter(item.key)}
                 >
@@ -130,46 +124,71 @@ export default function StockOpnamesPage() {
             {state.status === "loading" && <LoadingState label="Memuat Pemeriksaan Stok…" />}
             {state.status === "error" && <ErrorState message={state.error.message} onRetry={load} />}
             {state.status === "ready" && state.opnames.length === 0 && (
-              <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">
-                {FILTERS.find((item) => item.key === filter).empty}
-              </p>
+              <div className="workspace-panel grid justify-items-center gap-3 p-8 text-center text-muted-foreground">
+                <WorkspaceIcon name="clipboard" className="size-6" />
+                <p>{FILTERS.find((item) => item.key === filter).empty}</p>
+              </div>
             )}
             {state.status === "ready" && state.opnames.length > 0 && (
-              <div className="overflow-x-auto rounded-xl border bg-card">
-                <table className="w-full text-sm">
-                  <caption className="sr-only">Daftar Sesi Pemeriksaan</caption>
-                  <thead className="bg-muted text-left">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-semibold">Dibuat</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Pembuat</th>
-                      <th scope="col" className="px-4 py-3 text-right font-semibold">Material</th>
-                      <th scope="col" className="px-4 py-3 text-right font-semibold">Sudah dihitung</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {state.opnames.map((opname) => (
-                      <tr key={opname.id} className="border-t">
-                        <td className="px-4 py-3">
-                          <Link
-                            href={`/stock-opnames/${opname.id}`}
-                            className="font-medium text-forest underline-offset-4 hover:underline"
-                          >
-                            {formatDateTime(opname.createdAt)}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-3">{actorLabel(opname.createdByMe)}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{formatNumber(opname.itemCount)}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">
-                          {formatNumber(opname.countedCount)} / {formatNumber(opname.itemCount)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <OpnameStatusBadge status={opname.status} />
-                        </td>
+              <div className="workspace-panel overflow-hidden">
+                <ul className="divide-y md:hidden" aria-label="Daftar Sesi Pemeriksaan">
+                  {state.opnames.map((opname) => (
+                    <li key={opname.id} className="grid gap-2 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <Link href={`/stock-opnames/${opname.id}`} className="flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
+                          <time dateTime={opname.createdAt}>{formatDateTime(opname.createdAt)}</time>
+                        </Link>
+                        <OpnameStatusBadge status={opname.status} />
+                      </div>
+                      <dl className="grid grid-cols-2 gap-2 text-sm">
+                        <div>
+                          <dt className="text-muted-foreground">Pembuat</dt>
+                          <dd>{actorLabel(opname.createdByMe)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Material terhitung</dt>
+                          <dd className="tabular-nums">{formatNumber(opname.countedCount)} / {formatNumber(opname.itemCount)}</dd>
+                        </div>
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="workspace-table">
+                    <caption className="sr-only">Daftar Sesi Pemeriksaan</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="font-semibold">Dibuat</th>
+                        <th scope="col" className="font-semibold">Pembuat</th>
+                        <th scope="col" className="text-right font-semibold">Material</th>
+                        <th scope="col" className="text-right font-semibold">Sudah dihitung</th>
+                        <th scope="col" className="font-semibold">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {state.opnames.map((opname) => (
+                        <tr key={opname.id} className="border-t">
+                          <td>
+                            <Link
+                              href={`/stock-opnames/${opname.id}`}
+                              className="font-semibold text-primary underline-offset-4 hover:underline"
+                            >
+                              <time dateTime={opname.createdAt}>{formatDateTime(opname.createdAt)}</time>
+                            </Link>
+                          </td>
+                          <td>{actorLabel(opname.createdByMe)}</td>
+                          <td className="text-right tabular-nums">{formatNumber(opname.itemCount)}</td>
+                          <td className="text-right tabular-nums">
+                            {formatNumber(opname.countedCount)} / {formatNumber(opname.itemCount)}
+                          </td>
+                          <td>
+                            <OpnameStatusBadge status={opname.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
             {state.status === "ready" && state.opnames.length >= OPNAME_LIST_LIMIT && (

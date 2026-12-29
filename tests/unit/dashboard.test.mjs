@@ -155,7 +155,7 @@ test("navigation: Dashboard link added; leave guard and logout draft cleanup int
   const header = readFileSync(new URL("../../components/app-header.jsx", import.meta.url), "utf8");
   // The navigation moved to the app shell (P0-DEADLINE-02A); AppHeader renders it.
   const shell = readFileSync(new URL("../../components/app-shell.jsx", import.meta.url), "utf8");
-  assert.match(shell, /\{ href: "\/dashboard", label: "Dashboard", icon: "home" \}/);
+  assert.match(shell, /\{ href: "\/dashboard", label: "Dashboard", icon: "dashboard" \}/);
   assert.match(header, /<AppShell user=\{user\} logoutControl=\{logoutControl\} error=\{error\} \/>/);
   assert.match(header, /onClick=\{logout\} disabled=\{pending\} data-leave-page/);
   assert.equal((header.match(/clearTabCountDrafts\(\);/g) ?? []).length, 2);

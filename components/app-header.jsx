@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { WorkspaceIcon } from "@/components/workspace-icon";
 import { api, toApiError } from "@/lib/api-client";
 import { removeAllDrafts } from "@/lib/opname-draft-store";
 
@@ -47,7 +48,8 @@ export function AppHeader({ user }) {
 
   // Rendered in the sidebar and in the drawer (only one is visible at a time).
   const logoutControl = (place) => (
-    <Button key={place} variant="secondary" onClick={logout} disabled={pending} data-leave-page className="h-11 w-full">
+    <Button key={place} variant="ghost" onClick={logout} disabled={pending} data-leave-page className="h-11 w-full justify-start rounded-full px-2.5 text-xs text-muted-foreground">
+      <WorkspaceIcon name="logout" />
       {pending ? "Keluar…" : "Keluar"}
     </Button>
   );

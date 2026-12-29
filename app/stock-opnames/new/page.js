@@ -7,8 +7,9 @@ import { AppHeader } from "@/components/app-header";
 import { formatNumber } from "@/components/inventory-format";
 import { ErrorState, LoadingState } from "@/components/page-state";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { redirectToLogin, useSession } from "@/components/use-session";
+import { WorkspaceHeading } from "@/components/workspace-heading";
+import { WorkspaceIcon } from "@/components/workspace-icon";
 import { api, requiresLogin, toApiError } from "@/lib/api-client";
 import { abandonCreate, beginCreate, loadPendingCreate, sendCreate } from "@/lib/stock-opname-outcome";
 import { MAX_OPNAME_MATERIALS } from "@/lib/validation/stock-opname";
@@ -36,7 +37,7 @@ function PendingCreatePanel({ attempt, failure, isStaff, submitting, onResend, o
   const count = attempt.payload.materialIds.length;
 
   return (
-    <div role="alert" className="grid gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+    <div role="alert" className="workspace-panel grid gap-3 border-warning/30 bg-warning-surface p-4 text-sm text-warning">
       <p className="font-medium">Ada permintaan memulai Sesi Pemeriksaan ({count} material) yang statusnya belum pasti.</p>
       {failure?.message && <p>{failure.message}</p>}
       {attempt.lastConflict ? (
@@ -59,26 +60,26 @@ function PendingCreatePanel({ attempt, failure, isStaff, submitting, onResend, o
       )}
       <div className="flex flex-wrap gap-3">
         {isStaff && (
-          <Button type="button" size="sm" disabled={submitting} onClick={onResend}>
+          <Button type="button" className="workspace-action" disabled={submitting} onClick={onResend}>
             {submitting ? "Mengirim ulang…" : "Kirim ulang untuk memastikan"}
           </Button>
         )}
-        <Button asChild size="sm" variant="outline">
+        <Button asChild className="workspace-action" variant="outline">
           <Link href="/stock-opnames">Lihat daftar Pemeriksaan Stok</Link>
         </Button>
       </div>
       {confirming ? (
-        <div className="grid gap-2 rounded-md bg-white/60 p-3">
+        <div className="grid gap-2 rounded-xl border border-warning/30 bg-background/60 p-3">
           <p>
             Akhiri pelacakan hanya jika Anda sudah memeriksa daftar Sesi Pemeriksaan. Ini tidak menjamin permintaan
             pertama tidak akan diproses: bila Sesi Pemeriksaan baru dari Anda muncul belakangan dan tidak diinginkan,
             batalkan sesi itu dengan alasan.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button type="button" size="sm" variant="destructive" disabled={submitting} onClick={onAbandon}>
+            <Button type="button" className="workspace-action" variant="destructive" disabled={submitting} onClick={onAbandon}>
               Ya, akhiri pelacakan
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => setConfirming(false)}>
+            <Button type="button" className="workspace-action" variant="outline" onClick={() => setConfirming(false)}>
               Tidak
             </Button>
           </div>
@@ -264,13 +265,13 @@ export default function NewStockOpnamePage() {
   return (
     <>
       <AppHeader user={session.user} />
-      <main className="mx-auto grid max-w-3xl gap-6 px-4 py-8">
-        <Link
-          href="/stock-opnames"
-          className="inline-flex min-h-11 items-center justify-self-start text-sm text-forest underline-offset-4 hover:underline lg:min-h-0"
-        >
-          ← Kembali ke daftar Pemeriksaan Stok
-        </Link>
+      <main id="main-content" tabIndex={-1} className="workspace-page rhea-workspace">
+        <WorkspaceHeading
+          section="Pemeriksaan Stok"
+          sectionHref="/stock-opnames"
+          title="Mulai Pemeriksaan Stok"
+          description={isStaff ? "Pilih material yang akan dihitung." : undefined}
+        />
 
         {session.status === "error" && <ErrorState message={session.error.message} onRetry={session.reload} />}
         {(session.status === "loading" || session.status === "redirecting") && <LoadingState />}
@@ -287,24 +288,21 @@ export default function NewStockOpnamePage() {
         )}
 
         {session.status === "ready" && !isStaff && (
-          <p className="rounded-lg border bg-card p-6 text-muted-foreground">
+          <p className="workspace-panel p-5 text-sm text-muted-foreground">
             Anda masuk sebagai Owner. Owner dapat memantau Pemeriksaan Stok, tetapi tidak dapat memulai Sesi Pemeriksaan.
           </p>
         )}
 
         {session.status === "ready" && isStaff && (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h1 className="m-0 text-2xl">Mulai Pemeriksaan Stok</h1>
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Pilih material yang akan dihitung. Material terpilih langsung dibekukan: Stock In, Stock Out, dan arsip
-                ditolak sampai Sesi Pemeriksaan difinalisasi atau dibatalkan. Daftar material tidak dapat diubah setelah
-                Sesi Pemeriksaan dimulai.
-              </p>
-            </CardHeader>
-            <CardContent>
+          <>
+            <p className="workspace-panel flex items-start gap-2 border-warning/30 bg-warning-surface p-3.5 text-sm text-warning">
+              <WorkspaceIcon name="lock" className="mt-0.5 size-4 shrink-0" />
+              <span>
+                Material terpilih dibekukan sampai sesi difinalisasi atau dibatalkan. Stock In, Stock Out, dan arsip
+                ditolak selama pembekuan. Daftar material tidak dapat diubah setelah sesi dimulai.
+              </span>
+            </p>
+            <section className="workspace-panel p-4 sm:p-5" aria-label="Pilihan material pemeriksaan">
               {(materials.status === "idle" || materials.status === "loading") && (
                 <LoadingState label="Memuat material…" />
               )}
@@ -314,41 +312,44 @@ export default function NewStockOpnamePage() {
               {materials.status === "ready" && (
                 <form onSubmit={handleSubmit} noValidate className="grid gap-4" aria-describedby="opname-create-status">
                   {available.length === 0 ? (
-                    <p className="rounded-lg border p-4 text-sm text-muted-foreground">
+                    <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
                       Tidak ada material aktif yang dapat dipilih. Material arsip dan material yang sedang berada di Sesi
                       Pemeriksaan lain yang berlangsung tidak dapat dipilih.
                     </p>
                   ) : (
-                    <fieldset className="grid gap-2" disabled={locked}>
-                      <legend className="mb-2 flex flex-wrap items-center gap-3 text-sm font-medium">
+                    <fieldset className="grid min-w-0 gap-3" disabled={locked}>
+                      <legend className="mb-2 text-base font-semibold">
                         Material ({selected.size} dipilih)
+                      </legend>
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           type="button"
                           size="xs"
+                          className="workspace-action"
                           variant="outline"
                           onClick={() => setSelected(new Set(available.map((m) => m.id)))}
                         >
                           Pilih semua
                         </Button>
-                        <Button type="button" size="xs" variant="ghost" onClick={() => setSelected(new Set())}>
+                        <Button type="button" size="xs" variant="ghost" className="workspace-action" onClick={() => setSelected(new Set())}>
                           Kosongkan
                         </Button>
-                      </legend>
-                      <ul className="grid gap-1">
+                      </div>
+                      <ul className="grid gap-2 sm:grid-cols-2">
                         {available.map((material) => (
                           <li key={material.id}>
-                            <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm hover:bg-muted/50">
+                            <label className="flex h-full min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border bg-card p-3 text-sm hover:bg-muted/50 has-checked:border-primary/60 has-checked:bg-accent/40">
                               <input
                                 type="checkbox"
-                                className="size-4 accent-forest"
+                                className="size-4 shrink-0 accent-primary"
                                 checked={selected.has(material.id)}
                                 onChange={() => toggle(material.id)}
                               />
-                              <span className="flex-1">
+                              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                 <span className="font-medium">{material.name}</span>
                                 <span className="block text-xs text-muted-foreground">{material.categoryName}</span>
                               </span>
-                              <span className="tabular-nums text-muted-foreground">
+                              <span className="max-w-[40%] text-right tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
                                 {formatNumber(material.currentStock)} {material.unit}
                               </span>
                             </label>
@@ -373,15 +374,15 @@ export default function NewStockOpnamePage() {
                   </div>
 
                   {!locked && available.length > 0 && (
-                    <Button type="submit" size="lg" className="justify-self-start">
+                    <Button type="submit" className="workspace-action h-auto max-w-full justify-self-start py-2 whitespace-normal">
                       Mulai Pemeriksaan dan Bekukan Material
                     </Button>
                   )}
                   {status === "submitting" && !showPending && <LoadingState label="Memulai Sesi Pemeriksaan…" />}
                 </form>
               )}
-            </CardContent>
-          </Card>
+            </section>
+          </>
         )}
       </main>
     </>

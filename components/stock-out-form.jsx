@@ -123,7 +123,7 @@ export function StockOutForm({ material, userId, onSuccess, onRejected, onAuthEr
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-4" aria-describedby="stock-out-status">
+    <form onSubmit={handleSubmit} noValidate className="grid gap-3" aria-describedby="stock-out-status">
       <p className="text-sm text-muted-foreground">
         Stok tersedia: <strong className="tabular-nums">{formatNumber(material.currentStock)}</strong> {material.unit}
         {material.currentStock === 0 && " (stok habis)"}
@@ -133,6 +133,7 @@ export function StockOutForm({ material, userId, onSuccess, onRejected, onAuthEr
         <Label htmlFor="stock-out-quantity">Jumlah keluar ({material.unit})</Label>
         <Input
           id="stock-out-quantity"
+          className="h-11"
           name="quantity"
           type="number"
           inputMode="numeric"
@@ -171,9 +172,9 @@ export function StockOutForm({ material, userId, onSuccess, onRejected, onAuthEr
         )}
       </div>
 
-      <div id="stock-out-status" aria-live="polite">
+      <div id="stock-out-status" aria-live="polite" className="empty:absolute">
         {status === "success" && result && (
-          <p role="status" className="rounded-lg bg-sage/60 p-3 text-sm text-forest">
+          <p role="status" className="rounded-lg bg-accent p-3 text-sm text-primary">
             Stock Out tercatat: −{formatNumber(result.quantity)} {material.unit}. Stok sekarang{" "}
             <strong>{formatNumber(result.currentStock)}</strong> {material.unit}.
           </p>
@@ -184,14 +185,14 @@ export function StockOutForm({ material, userId, onSuccess, onRejected, onAuthEr
           </p>
         )}
         {status === "uncertain" && (
-          <div role="alert" className="grid gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+          <div role="alert" className="grid gap-3 rounded-lg bg-warning-surface p-3 text-sm text-warning">
             {failure && <p>{failure.message}</p>}
             <p>
               Status Stock Out ini belum pasti: bisa jadi sudah tercatat, bisa jadi belum. Kirim ulang untuk
               memastikannya. Data dan kode transaksi yang sama dipakai lagi, sehingga stok tidak akan berkurang dua
               kali. Form baru dapat dipakai setelah statusnya pasti.
             </p>
-            <Button type="button" size="sm" className="justify-self-start" onClick={handleRetry}>
+            <Button type="button" size="sm" className="workspace-action justify-self-start whitespace-normal" onClick={handleRetry}>
               Kirim ulang untuk memastikan
             </Button>
           </div>
@@ -199,7 +200,7 @@ export function StockOutForm({ material, userId, onSuccess, onRejected, onAuthEr
       </div>
 
       {status !== "uncertain" && (
-        <Button type="submit" size="lg" disabled={status === "submitting"} className="justify-self-start">
+        <Button type="submit" variant="outline" size="lg" disabled={status === "submitting"} className="workspace-action justify-self-start whitespace-normal">
           {status === "submitting" ? "Menyimpan…" : "Simpan Stock Out"}
         </Button>
       )}

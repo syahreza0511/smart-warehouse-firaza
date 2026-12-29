@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { MaterialForm } from "@/components/material-form";
 import { ErrorState, LoadingState } from "@/components/page-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCategories } from "@/components/use-categories";
 import { redirectToLogin, useSession } from "@/components/use-session";
+import { WorkspaceHeading } from "@/components/workspace-heading";
 import { api, requiresLogin, toApiError } from "@/lib/api-client";
 
 // Edit name, category, unit, and minimum stock (FR-MAT-01, FR-MAT-03).
@@ -65,16 +64,19 @@ export default function EditMaterialPage() {
   return (
     <>
       <AppHeader user={session.user} />
-      <main className="mx-auto grid max-w-3xl gap-6 px-4 py-8">
-        <Link href={`/materials/${id}`} className="inline-flex min-h-11 items-center justify-self-start text-sm text-forest underline-offset-4 hover:underline lg:min-h-0">
-          ← Kembali ke detail material
-        </Link>
+      <main id="main-content" tabIndex={-1} className="workspace-page rhea-workspace">
+        <WorkspaceHeading
+          section="Detail material"
+          sectionHref={`/materials/${id}`}
+          title="Ubah material"
+          description={material?.name}
+        />
 
         {session.status === "error" && <ErrorState message={session.error.message} onRetry={session.reload} />}
         {(session.status === "loading" || session.status === "redirecting") && <LoadingState />}
 
         {session.status === "ready" && !isStaff && (
-          <p className="rounded-lg border bg-card p-6 text-muted-foreground">
+          <p className="workspace-panel p-6 text-muted-foreground">
             Anda masuk sebagai Owner. Owner dapat melihat material, tetapi tidak dapat mengubahnya.
           </p>
         )}
@@ -89,41 +91,33 @@ export default function EditMaterialPage() {
               />
             )}
             {state.status === "ready" && material.isArchived && (
-              <p role="status" className="rounded-lg border bg-card p-6 text-muted-foreground">
+              <p role="status" className="workspace-panel p-6 text-muted-foreground">
                 Material ini diarsipkan dan tidak dapat diubah. Aktifkan kembali material dari halaman detail sebelum
                 mengubah datanya.
               </p>
             )}
             {state.status === "ready" && !material.isArchived && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>
-                    <h1 className="m-0 text-2xl">Ubah material</h1>
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    Stok tidak diubah dari sini. Stok hanya berubah lewat transaksi dan Pemeriksaan Stok.
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  {(categories.status === "idle" || categories.status === "loading") && (
-                    <LoadingState label="Memuat kategori…" />
-                  )}
-                  {categories.status === "error" && (
-                    <ErrorState message={categories.error.message} onRetry={categories.reload} />
-                  )}
-                  {categories.status === "ready" && (
-                    <MaterialForm
-                      categories={categories.categories}
-                      initial={material}
-                      unitLocked={management?.unitLocked ?? true}
-                      submitLabel="Simpan perubahan"
-                      cancelHref={`/materials/${id}`}
-                      onSubmit={updateMaterial}
-                      reconcile={{ label: "Muat ulang data material", run: () => load() }}
-                    />
-                  )}
-                </CardContent>
-              </Card>
+              <section aria-labelledby="material-data-title" className="workspace-panel w-full max-w-3xl p-4 sm:p-6">
+                <h2 id="material-data-title" className="text-lg font-semibold tracking-tight">Data material</h2>
+                <p className="mt-1 mb-5 text-sm text-muted-foreground">Jumlah stok dapat diubah lewat transaksi atau Pemeriksaan Stok.</p>
+                {(categories.status === "idle" || categories.status === "loading") && (
+                  <LoadingState label="Memuat kategori…" />
+                )}
+                {categories.status === "error" && (
+                  <ErrorState message={categories.error.message} onRetry={categories.reload} />
+                )}
+                {categories.status === "ready" && (
+                  <MaterialForm
+                    categories={categories.categories}
+                    initial={material}
+                    unitLocked={management?.unitLocked ?? true}
+                    submitLabel="Simpan perubahan"
+                    cancelHref={`/materials/${id}`}
+                    onSubmit={updateMaterial}
+                    reconcile={{ label: "Muat ulang data material", run: () => load() }}
+                  />
+                )}
+              </section>
             )}
           </>
         )}
