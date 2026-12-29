@@ -121,11 +121,12 @@ export function StockInForm({ material, userId, onSuccess, onAuthError }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-4" aria-describedby="stock-in-status">
+    <form onSubmit={handleSubmit} noValidate className="grid gap-3" aria-describedby="stock-in-status">
       <div className="grid gap-2">
         <Label htmlFor="stock-in-quantity">Jumlah masuk ({material.unit})</Label>
         <Input
           id="stock-in-quantity"
+          className="h-11"
           name="quantity"
           type="number"
           inputMode="numeric"
@@ -164,9 +165,9 @@ export function StockInForm({ material, userId, onSuccess, onAuthError }) {
         )}
       </div>
 
-      <div id="stock-in-status" aria-live="polite">
+      <div id="stock-in-status" aria-live="polite" className="empty:absolute">
         {status === "success" && result && (
-          <p role="status" className="rounded-lg bg-sage/60 p-3 text-sm text-forest">
+          <p role="status" className="rounded-lg bg-accent p-3 text-sm text-primary">
             Stock In tercatat: +{formatNumber(result.quantity)} {material.unit}. Stok sekarang{" "}
             <strong>{formatNumber(result.currentStock)}</strong> {material.unit}.
           </p>
@@ -177,14 +178,14 @@ export function StockInForm({ material, userId, onSuccess, onAuthError }) {
           </p>
         )}
         {status === "uncertain" && (
-          <div role="alert" className="grid gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+          <div role="alert" className="grid gap-3 rounded-lg bg-warning-surface p-3 text-sm text-warning">
             {failure && <p>{failure.message}</p>}
             <p>
               Status Stock In ini belum pasti: bisa jadi sudah tercatat, bisa jadi belum. Kirim ulang untuk
               memastikannya. Data dan kode transaksi yang sama dipakai lagi, sehingga stok tidak akan tercatat dua
               kali. Form baru dapat dipakai setelah statusnya pasti.
             </p>
-            <Button type="button" size="sm" className="justify-self-start" onClick={handleRetry}>
+            <Button type="button" size="sm" className="workspace-action justify-self-start whitespace-normal" onClick={handleRetry}>
               Kirim ulang untuk memastikan
             </Button>
           </div>
@@ -192,7 +193,7 @@ export function StockInForm({ material, userId, onSuccess, onAuthError }) {
       </div>
 
       {status !== "uncertain" && (
-        <Button type="submit" size="lg" disabled={status === "submitting"} className="justify-self-start">
+        <Button type="submit" size="lg" disabled={status === "submitting"} className="workspace-action justify-self-start whitespace-normal">
           {status === "submitting" ? "Menyimpan…" : "Simpan Stock In"}
         </Button>
       )}

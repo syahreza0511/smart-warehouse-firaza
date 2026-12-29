@@ -1,9 +1,10 @@
+import "@fontsource-variable/dm-sans";
 import "./globals.css";
 
 export const metadata = {
   title: "Smart Warehouse Firaza",
   description:
-    "Sistem manajemen gudang bahan baku untuk bisnis hampers dan personalized gift Firaza.",
+    "Sistem manajemen persediaan hampers handuk pernikahan Firaza.",
 };
 
 export default function RootLayout({ children }) {

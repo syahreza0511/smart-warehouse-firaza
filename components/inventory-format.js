@@ -2,14 +2,14 @@
 // (Stok Habis, Stok Rendah) and PRD FR-STS-01.
 
 export const STOCK_STATUS = {
-  OUT_OF_STOCK: { label: "Stok Habis", className: "bg-destructive/10 text-destructive" },
-  LOW_STOCK: { label: "Stok Rendah", className: "bg-amber-100 text-amber-900" },
-  NORMAL: { label: "Normal", className: "bg-sage text-forest" },
+  OUT_OF_STOCK: { label: "Stok habis", className: "bg-danger-surface text-destructive" },
+  LOW_STOCK: { label: "Stok rendah", className: "bg-warning-surface text-warning" },
+  NORMAL: { label: "Stok normal", className: "bg-secondary text-secondary-foreground" },
 };
 
 export const ROLE_LABEL = {
   OWNER: "Owner",
-  STAFF_WAREHOUSE: "Staff Warehouse",
+  STAFF_WAREHOUSE: "Staff Gudang",
 };
 
 export const TRANSACTION_LABEL = {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { formatDateTime, formatNumber } from "@/components/inventory-format";
@@ -9,12 +8,13 @@ import { OpnameActions } from "@/components/opname-actions";
 import { OpnameCountForm } from "@/components/opname-count-form";
 import { OpnameStatusBadge, actorLabel } from "@/components/opname-status-badge";
 import { ErrorState, LoadingState } from "@/components/page-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { redirectToLogin, useSession } from "@/components/use-session";
 import { api, requiresLogin, toApiError } from "@/lib/api-client";
 import { pendingCountChanges, postingBlockedReason } from "@/lib/stock-opname-outcome";
 import { useLeaveGuard } from "@/components/use-leave-guard";
 import { useCountDraftPersistence } from "@/components/use-count-draft-persistence";
+import { WorkspaceHeading } from "@/components/workspace-heading";
+import { WorkspaceIcon } from "@/components/workspace-icon";
 
 function DraftRecoveryNotice({ notice, onClose, onDiscardStored }) {
   if (!notice) return null;
@@ -40,7 +40,7 @@ function DraftRecoveryNotice({ notice, onClose, onDiscardStored }) {
   if (!text) return null;
   const warn = notice.kind === "mismatch" || notice.conflicts > 0 || notice.kind === "restored";
   return (
-    <div role="status" className={`grid gap-2 rounded-lg p-3 text-sm ${warn ? "bg-amber-50 text-amber-950" : "bg-muted text-foreground"}`}>
+    <div role="status" className={`workspace-panel grid gap-2 p-3.5 text-sm ${warn ? "border-warning/30 bg-warning-surface text-warning" : "bg-muted text-foreground"}`}>
       <p>{text}</p>
       <div className="flex flex-wrap gap-3">
         {notice.kind === "mismatch" ? (
@@ -62,9 +62,9 @@ const LEAVE_MESSAGE =
 
 function SummaryTile({ label, value, tone = "" }) {
   return (
-    <div className="rounded-lg border bg-card p-3">
+    <div className="workspace-panel rounded-2xl p-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={`text-xl font-semibold tabular-nums ${tone}`}>{formatNumber(value)}</dd>
+      <dd className={`mt-1 text-2xl leading-none font-semibold tabular-nums ${tone}`}>{formatNumber(value)}</dd>
     </div>
   );
 }
@@ -158,16 +158,25 @@ export default function StockOpnameDetailPage() {
   }, [discardStored]);
   useLeaveGuard(guardLeave, LEAVE_MESSAGE, discardDrafts);
 
+  const showDetails = session.status === "ready" && state.status === "ready" && opname;
+  const description = showDetails && [
+    `Dibuat ${formatDateTime(opname.createdAt)} oleh ${actorLabel(opname.createdByMe)}.`,
+    opname.status === "POSTED" && `Difinalisasi ${formatDateTime(opname.postedAt)} oleh ${actorLabel(opname.postedByMe)}.`,
+    opname.status === "CANCELLED" && `Dibatalkan ${formatDateTime(opname.cancelledAt)} oleh ${actorLabel(opname.cancelledByMe)}.`,
+  ].filter(Boolean).join(" ");
+
   return (
     <>
       <AppHeader user={session.user} />
-      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8">
-        <Link
-          href="/stock-opnames"
-          className="inline-flex min-h-11 items-center justify-self-start text-sm text-forest underline-offset-4 hover:underline lg:min-h-0"
+      <main id="main-content" tabIndex={-1} className="workspace-page rhea-workspace">
+        <WorkspaceHeading
+          section="Pemeriksaan Stok"
+          sectionHref="/stock-opnames"
+          title="Sesi Pemeriksaan"
+          description={description}
         >
-          ← Kembali ke daftar Pemeriksaan Stok
-        </Link>
+          {showDetails && <OpnameStatusBadge status={opname.status} />}
+        </WorkspaceHeading>
 
         {session.status === "error" && <ErrorState message={session.error.message} onRetry={session.reload} />}
         {(session.status === "loading" || session.status === "redirecting") && <LoadingState />}
@@ -183,54 +192,41 @@ export default function StockOpnameDetailPage() {
             )}
             {state.status === "ready" && opname && (
               <>
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="grid gap-1">
-                    <h1 className="flex flex-wrap items-center gap-3 text-2xl md:text-3xl">
-                      Sesi Pemeriksaan <OpnameStatusBadge status={opname.status} />
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                      Dibuat {formatDateTime(opname.createdAt)} oleh {actorLabel(opname.createdByMe)}.
-                      {opname.status === "POSTED" &&
-                        ` Difinalisasi ${formatDateTime(opname.postedAt)} oleh ${actorLabel(opname.postedByMe)}.`}
-                      {opname.status === "CANCELLED" &&
-                        ` Dibatalkan ${formatDateTime(opname.cancelledAt)} oleh ${actorLabel(opname.cancelledByMe)}.`}
-                    </p>
-                    {opname.status === "CANCELLED" && opname.cancelReason && (
-                      <p className="text-sm">
-                        <span className="text-muted-foreground">Alasan pembatalan:</span> {opname.cancelReason}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
                 {opname.status === "ACTIVE" && (
-                  <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-                    {opname.summary.itemCount} material dibekukan selama Sesi Pemeriksaan ini berlangsung. Stock In, Stock
-                    Out, dan arsip untuk material tersebut ditolak sampai Sesi Pemeriksaan difinalisasi atau dibatalkan.
+                  <p role="status" className="workspace-panel flex items-start gap-2 border-warning/30 bg-warning-surface p-3.5 text-sm text-warning">
+                    <WorkspaceIcon name="lock" className="mt-0.5 size-4 shrink-0" />
+                    <span>
+                      {opname.summary.itemCount} material dibekukan selama Sesi Pemeriksaan ini berlangsung. Stock In,
+                      Stock Out, dan arsip untuk material tersebut ditolak sampai sesi difinalisasi atau dibatalkan.
+                    </span>
                   </p>
                 )}
                 {opname.status === "POSTED" && (
-                  <p role="status" className="rounded-lg bg-sage/60 p-3 text-sm text-forest">
+                  <p role="status" className="workspace-panel bg-accent p-3.5 text-sm text-primary">
                     Sesi Pemeriksaan difinalisasi. Material dengan selisih tidak nol mendapat transaksi Penyesuaian;
                     pembekuan sudah dilepas.
                   </p>
                 )}
-                {!isStaff && (
-                  <p className="text-sm text-muted-foreground">
-                    Anda masuk sebagai Owner: halaman ini hanya untuk memantau.
+                {opname.status === "CANCELLED" && opname.cancelReason && (
+                  <p className="workspace-panel p-3.5 text-sm [overflow-wrap:anywhere]">
+                    <span className="font-semibold">Alasan pembatalan</span>
+                    <span className="mt-1 block text-muted-foreground">{opname.cancelReason}</span>
                   </p>
+                )}
+                {!isStaff && (
+                  <p className="text-sm text-muted-foreground">Akses Owner · Pantau hasil pemeriksaan.</p>
                 )}
 
                 <section aria-labelledby="summary-title" className="grid gap-3">
                   <h2 id="summary-title" className="text-lg font-semibold">
                     Ringkasan selisih
                   </h2>
-                  <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                     <SummaryTile label="Material" value={opname.summary.itemCount} />
                     <SummaryTile label="Sudah dihitung" value={opname.summary.countedCount} />
-                    <SummaryTile label="Belum dihitung" value={opname.summary.uncountedCount} tone={opname.summary.uncountedCount > 0 ? "text-amber-900" : ""} />
+                    <SummaryTile label="Belum dihitung" value={opname.summary.uncountedCount} tone={opname.summary.uncountedCount > 0 ? "text-warning" : ""} />
                     <SummaryTile label="Tanpa selisih" value={opname.summary.unchangedCount} />
-                    <SummaryTile label="Bertambah" value={opname.summary.increaseCount} tone="text-forest" />
+                    <SummaryTile label="Bertambah" value={opname.summary.increaseCount} tone="text-primary" />
                     <SummaryTile label="Berkurang" value={opname.summary.decreaseCount} tone="text-destructive" />
                   </dl>
                 </section>
@@ -258,29 +254,23 @@ export default function StockOpnameDetailPage() {
                 </section>
 
                 {isStaff && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>
-                        <h2 className="m-0 text-lg">Tindakan Sesi Pemeriksaan</h2>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {opname.status !== "ACTIVE" && (
-                        <p className="mb-4 text-sm text-muted-foreground">
-                          Sesi Pemeriksaan ini sudah {opname.status === "POSTED" ? "difinalisasi" : "dibatalkan"} dan tidak dapat
-                          diubah lagi.
-                        </p>
-                      )}
-                      <OpnameActions
-                        key={opname.id}
-                        opname={opname}
-                        postingBlock={postingBlock}
-                        getPostingBlock={getPostingBlock}
-                        onChanged={load}
-                        onAuthError={handleAuthError}
-                      />
-                    </CardContent>
-                  </Card>
+                  <section className="workspace-panel grid gap-3 p-4 sm:p-5" aria-labelledby="opname-actions-title">
+                    <h2 id="opname-actions-title" className="text-lg font-semibold">Tindakan Sesi Pemeriksaan</h2>
+                    {opname.status !== "ACTIVE" && (
+                      <p className="mb-4 text-sm text-muted-foreground">
+                        Sesi Pemeriksaan ini sudah {opname.status === "POSTED" ? "difinalisasi" : "dibatalkan"} dan tidak dapat
+                        diubah lagi.
+                      </p>
+                    )}
+                    <OpnameActions
+                      key={opname.id}
+                      opname={opname}
+                      postingBlock={postingBlock}
+                      getPostingBlock={getPostingBlock}
+                      onChanged={load}
+                      onAuthError={handleAuthError}
+                    />
+                  </section>
                 )}
               </>
             )}

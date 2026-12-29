@@ -23,8 +23,8 @@ function Notice({ notice }) {
       role="alert"
       className={
         unknown
-          ? "rounded-lg bg-amber-50 p-3 text-sm text-amber-950"
-          : "rounded-lg bg-destructive/5 p-3 text-sm text-destructive"
+          ? "workspace-panel border-warning/30 bg-warning-surface p-3 text-sm text-warning"
+          : "workspace-panel border-destructive/30 bg-danger-surface p-3 text-sm text-destructive"
       }
     >
       {notice.message}
@@ -80,7 +80,7 @@ function PostOpname({ opname, postingBlock, getPostingBlock, onChanged, onAuthEr
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3 rounded-2xl border bg-card p-3.5 sm:p-4">
       <h3 className="text-base font-semibold">Finalisasi Pemeriksaan</h3>
       <p className="text-sm text-muted-foreground">
         Finalisasi menerapkan seluruh selisih sekaligus: material dengan selisih tidak nol mendapat transaksi
@@ -90,9 +90,9 @@ function PostOpname({ opname, postingBlock, getPostingBlock, onChanged, onAuthEr
           Penyesuaian stok bersifat permanen dan tidak dapat dibatalkan melalui aplikasi.
         </strong>
       </p>
-      {blocked && <p className="text-sm text-amber-900">{postingBlock}</p>}
+      {blocked && <p className="text-sm text-warning">{postingBlock}</p>}
       {!blocked && !ready && (
-        <p className="text-sm text-amber-900">
+        <p className="text-sm text-warning">
           {summary.uncountedCount > 0
             ? `Masih ada ${summary.uncountedCount} material yang belum dihitung (berdasarkan data tersimpan).`
             : summary.mismatchCount > 0
@@ -101,7 +101,7 @@ function PostOpname({ opname, postingBlock, getPostingBlock, onChanged, onAuthEr
         </p>
       )}
       {confirming ? (
-        <div role="alertdialog" aria-labelledby="post-confirm-text" className="grid gap-3 rounded-lg bg-sage/40 p-3">
+        <div role="alertdialog" aria-labelledby="post-confirm-text" className="grid gap-3 rounded-xl border border-primary/25 bg-accent p-3">
           <p id="post-confirm-text" className="text-sm">
             Finalisasi {summary.itemCount} material berdasarkan hasil hitung yang tersimpan di server:{" "}
             {summary.increaseCount} bertambah, {summary.decreaseCount} berkurang, {summary.unchangedCount} tanpa selisih.{" "}
@@ -111,10 +111,10 @@ function PostOpname({ opname, postingBlock, getPostingBlock, onChanged, onAuthEr
             Lanjutkan?
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button type="button" disabled={submitting || blocked} onClick={confirmPost}>
+            <Button type="button" className="workspace-action" disabled={submitting || blocked} onClick={confirmPost}>
               {submitting ? "Memfinalisasi…" : "Ya, finalisasi sekarang"}
             </Button>
-            <Button type="button" variant="outline" disabled={submitting} onClick={() => setConfirming(false)}>
+            <Button type="button" variant="outline" className="workspace-action" autoFocus disabled={submitting} onClick={() => setConfirming(false)}>
               Batal
             </Button>
           </div>
@@ -122,7 +122,7 @@ function PostOpname({ opname, postingBlock, getPostingBlock, onChanged, onAuthEr
       ) : (
         <Button
           type="button"
-          className="justify-self-start"
+          className="workspace-action justify-self-start"
           disabled={!ready || blocked}
           onClick={() => {
             onNotice(null);
@@ -176,7 +176,7 @@ function CancelOpname({ opname, onChanged, onAuthError, onNotice }) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3 rounded-2xl border bg-card p-3.5 sm:p-4">
       <h3 className="text-base font-semibold">Batalkan Sesi Pemeriksaan</h3>
       <p className="text-sm text-muted-foreground">
         Pembatalan tidak mengubah stok dan melepas pembekuan semua material di Sesi Pemeriksaan ini. Sesi Pemeriksaan
@@ -190,7 +190,7 @@ function CancelOpname({ opname, onChanged, onAuthError, onNotice }) {
           noValidate
           role="dialog"
           aria-labelledby="cancel-title"
-          className="grid gap-3 rounded-lg bg-destructive/5 p-3"
+          className="grid min-w-0 gap-3 rounded-xl border border-destructive/30 bg-danger-surface/50 p-3"
         >
           <p id="cancel-title" className="text-sm font-medium text-destructive">
             Batalkan Sesi Pemeriksaan ini?
@@ -200,6 +200,7 @@ function CancelOpname({ opname, onChanged, onAuthError, onNotice }) {
             <Textarea
               id="cancel-reason"
               name="reason"
+              autoFocus
               required
               maxLength={MAX_REASON_LENGTH}
               value={reason}
@@ -215,10 +216,10 @@ function CancelOpname({ opname, onChanged, onAuthError, onNotice }) {
             )}
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" variant="destructive" disabled={submitting}>
+            <Button type="submit" variant="destructive" className="workspace-action h-auto max-w-full py-2 whitespace-normal" disabled={submitting}>
               {submitting ? "Membatalkan…" : "Ya, batalkan Sesi Pemeriksaan"}
             </Button>
-            <Button type="button" variant="outline" disabled={submitting} onClick={() => setOpen(false)}>
+            <Button type="button" variant="outline" className="workspace-action" disabled={submitting} onClick={() => setOpen(false)}>
               Tutup
             </Button>
           </div>
@@ -227,7 +228,7 @@ function CancelOpname({ opname, onChanged, onAuthError, onNotice }) {
         <Button
           type="button"
           variant="destructive"
-          className="justify-self-start"
+          className="workspace-action h-auto max-w-full justify-self-start py-2 whitespace-normal"
           onClick={() => {
             onNotice(null);
             setOpen(true);
@@ -245,7 +246,7 @@ export function OpnameActions({ opname, postingBlock, getPostingBlock, onChanged
   const { canPost, canCancel } = opname.permissions;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-3">
       <div aria-live="polite">
         <Notice notice={notice} />
       </div>
